@@ -1429,3 +1429,75 @@ const yearEl = document.getElementById('year'); if (yearEl) yearEl.textContent =
     }
   });
 })();
+
+// Holiday e-gift card pop-up. Shows once (after 8s or some scrolling), then
+// stays away for 3 days after it's closed. Runs until the end of the year.
+// Add ?giftpopup=1 to any page URL to preview it.
+(function () {
+  const URL_GIFT = 'https://squareup.com/gift/MLZG3Z7PYS6BK/order';
+  const KEY = 'mla-gift-popup-2026';
+  const END = new Date('2027-01-01T00:00:00-05:00');
+  const force = /[?&]giftpopup=1/.test(location.search);
+  if (!force) {
+    if (new Date() >= END) return;
+    if (/\/track\//.test(location.pathname)) return;
+    try { const t = Number(localStorage.getItem(KEY)); if (t && Date.now() - t < 3 * 864e5) return; } catch (e) {}
+  }
+  const logo = document.querySelector('.brand img');
+  const logoSrc = logo ? logo.currentSrc || logo.src : '';
+  let shown = false, lastFocus = null;
+  const wrap = document.createElement('div');
+  wrap.className = 'gp';
+  wrap.hidden = true;
+  wrap.innerHTML =
+    '<div class="gp-backdrop" data-close></div>' +
+    '<div class="gp-box" role="dialog" aria-modal="true" aria-labelledby="gp-title">' +
+      '<button class="gp-x" type="button" aria-label="Close" data-close>&times;</button>' +
+      '<div class="gp-card" aria-hidden="true"><span class="gp-ribbon"></span>' + (logoSrc ? '<img src="' + logoSrc + '" alt="">' : '') + '<span class="gp-card-label">E-Gift Card</span></div>' +
+      '<p class="gp-eyebrow">Holiday gift idea</p>' +
+      '<h2 id="gp-title">Give the gift of a fresh ride</h2>' +
+      '<p class="gp-text">Main Line Auto Works e-gift cards start at $25 and work for tint, detailing, wraps, calipers and more. Sent by email, so it\'s easy even at the last minute.</p>' +
+      '<div class="gp-actions"><a class="btn btn-red" href="' + URL_GIFT + '" target="_blank" rel="noopener" data-buy>Shop e-gift cards</a>' +
+      '<button class="gp-later" type="button" data-close>Maybe later</button></div>' +
+    '</div>';
+  document.body.appendChild(wrap);
+  const remember = () => { if (!force) try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {} };
+  function close() {
+    wrap.classList.remove('is-open');
+    setTimeout(() => { wrap.hidden = true; }, 250);
+    document.removeEventListener('keydown', onKey);
+    remember();
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  function onKey(e) {
+    if (e.key === 'Escape') close();
+    if (e.key === 'Tab') {
+      const f = [...wrap.querySelectorAll('a, button')];
+      const i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+    }
+  }
+  function show() {
+    if (shown) return;
+    const qa = document.querySelector('.qa.is-open');
+    if (qa || (mobileNav && !mobileNav.hidden)) { setTimeout(show, 5000); return; }
+    shown = true;
+    window.removeEventListener('scroll', onScroll);
+    lastFocus = document.activeElement;
+    wrap.hidden = false;
+    requestAnimationFrame(() => wrap.classList.add('is-open'));
+    wrap.querySelector('[data-buy]').focus({ preventScroll: true });
+    document.addEventListener('keydown', onKey);
+  }
+  wrap.addEventListener('click', e => {
+    if (e.target.closest('[data-close]')) close();
+    else if (e.target.closest('[data-buy]')) close();
+  });
+  function onScroll() {
+    const h = document.documentElement.scrollHeight - innerHeight;
+    if (h > 0 && scrollY / h > 0.35) show();
+  }
+  setTimeout(show, force ? 600 : 8000);
+  window.addEventListener('scroll', onScroll, { passive: true });
+})();

@@ -1648,3 +1648,38 @@ body:has(.dp-bar.is-on) .qa { bottom: 92px; }
   .dg-panel .btn { margin-top: 0; padding: 7px 14px; font-size: .82rem; min-height: 0; line-height: 1.2; }
 }
 @media (max-width: 380px) { .dg-panel p:not(.dg-panel-title):not(.dg-stars) { display: none; } }
+
+/* Holiday e-gift card pop-up */
+.gp { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 16px; }
+.gp[hidden] { display: none; }
+.gp-backdrop { position: absolute; inset: 0; background: rgba(15,17,19,.62); opacity: 0; transition: opacity .25s; }
+.gp-box { position: relative; width: min(420px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: var(--white); border-radius: 12px; padding: 28px 28px 24px; text-align: center; box-shadow: 0 30px 70px -20px rgba(0,0,0,.6); opacity: 0; transform: translateY(16px) scale(.98); transition: opacity .25s, transform .25s; }
+.gp.is-open .gp-backdrop { opacity: 1; }
+.gp.is-open .gp-box { opacity: 1; transform: none; }
+.gp-x { position: absolute; top: 8px; right: 10px; width: 40px; height: 40px; border: 0; background: none; font-size: 1.75rem; line-height: 1; color: var(--steel); cursor: pointer; border-radius: 50%; }
+.gp-x:hover { color: var(--graphite); background: var(--pearl); }
+.gp-card { position: relative; width: 220px; aspect-ratio: 1.586; margin: 4px auto 18px; border-radius: 12px; overflow: hidden; background: linear-gradient(135deg, var(--gunmetal), var(--graphite) 70%); box-shadow: 0 16px 30px -14px rgba(0,0,0,.65); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; transform: rotate(-3deg); }
+.gp-card img { width: 120px; height: auto; position: relative; }
+.gp-card-label { position: relative; font: 400 .6rem var(--display); letter-spacing: .18em; text-transform: uppercase; color: var(--alloy); }
+.gp-ribbon { position: absolute; inset: 0; }
+.gp-ribbon::before, .gp-ribbon::after { content: ""; position: absolute; background: var(--red); }
+.gp-ribbon::before { top: 0; bottom: 0; right: 34px; width: 14px; }
+.gp-ribbon::after { left: 0; right: 0; top: 26px; height: 14px; }
+.gp-eyebrow { margin: 0 0 6px; font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--red); }
+.gp-box h2 { margin: 0 0 10px; font: 400 1.3rem/1.3 var(--display); color: var(--graphite); }
+.gp-text { margin: 0 0 20px; font-size: 1rem; color: var(--text-mid); }
+.gp-actions { display: flex; flex-direction: column; gap: 6px; }
+.gp-actions .btn { width: 100%; }
+.gp-later { border: 0; background: none; padding: 10px; font: 500 .95rem var(--body); color: var(--steel); cursor: pointer; }
+.gp-later:hover { color: var(--graphite); text-decoration: underline; }
+@media (max-width: 560px) {
+  .gp { place-items: end center; padding: 0; }
+  .gp-box { width: 100%; border-radius: 16px 16px 0 0; padding: 24px 20px calc(16px + env(safe-area-inset-bottom)); transform: translateY(40px); }
+  .gp-card { width: 190px; margin-bottom: 14px; }
+  .gp-card img { width: 104px; }
+  .gp-ribbon::before { right: 20px; width: 12px; }
+  .gp-ribbon::after { top: 16px; height: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gp-backdrop, .gp-box { transition: none; }
+}
