@@ -1671,6 +1671,7 @@ body:has(.dp-bar.is-on) .qa { bottom: 92px; }
 .gp-actions { display: flex; flex-direction: column; gap: 6px; }
 .gp-actions .btn { width: 100%; }
 .gp-later { border: 0; background: none; padding: 10px; font: 500 .95rem var(--body); color: var(--steel); cursor: pointer; }
+.gp-fine { margin: 10px 0 0; font-size: .8rem; color: var(--steel); }
 .gp-later:hover { color: var(--graphite); text-decoration: underline; }
 @media (max-width: 560px) {
   .gp { place-items: end center; padding: 0; }

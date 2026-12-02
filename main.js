@@ -1454,11 +1454,12 @@ const yearEl = document.getElementById('year'); if (yearEl) yearEl.textContent =
     '<div class="gp-box" role="dialog" aria-modal="true" aria-labelledby="gp-title">' +
       '<button class="gp-x" type="button" aria-label="Close" data-close>&times;</button>' +
       '<div class="gp-card" aria-hidden="true"><span class="gp-ribbon"></span>' + (logoSrc ? '<img src="' + logoSrc + '" alt="">' : '') + '<span class="gp-card-label">E-Gift Card</span></div>' +
-      '<p class="gp-eyebrow">Holiday gift idea</p>' +
-      '<h2 id="gp-title">Give the gift of a fresh ride</h2>' +
-      '<p class="gp-text">Main Line Auto Works e-gift cards start at $25 and work for tint, detailing, wraps, calipers and more. Sent by email, so it\'s easy even at the last minute.</p>' +
+      '<p class="gp-eyebrow">Holiday deal</p>' +
+      '<h2 id="gp-title">$20 off $100 or more</h2>' +
+      '<p class="gp-text">Get $20 off when you spend $100 or more on Main Line Auto Works e-gift cards. Good for tint, detailing, wraps, calipers and more.</p>' +
       '<div class="gp-actions"><a class="btn btn-red" href="' + URL_GIFT + '" target="_blank" rel="noopener" data-buy>Shop e-gift cards</a>' +
       '<button class="gp-later" type="button" data-close>Maybe later</button></div>' +
+      '<p class="gp-fine">Through Dec 31, 2026. One per order.</p>' +
     '</div>';
   document.body.appendChild(wrap);
   const remember = () => { if (!force) try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {} };
