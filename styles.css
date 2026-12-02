@@ -412,6 +412,11 @@ address { font-style: normal; font-weight: 700; font-size: 1.5rem; line-height: 
 .footer-base p { margin: 0; }
 
 /* Responsive */
+.nav a { white-space: nowrap; }
+@media (max-width: 1120px) {
+  .nav { gap: 18px; }
+  .header-inner { gap: 24px; }
+}
 @media (max-width: 960px) {
   .nav { display: none; }
   .header-inner { gap: 12px; }
