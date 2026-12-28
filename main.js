@@ -1,3 +1,25 @@
+// Lead tracking. Reports three things to Google Analytics and Google Ads: an estimate form that was
+// really sent, a booking Square accepted, and a tap on the shop's phone number.
+// The Google Ads ID and labels come from Google Ads > Goals > Conversions > (action) > Tag setup > Use Google Tag Manager.
+// No names, emails or phone numbers are sent. Tracking must never break a form, so every call is wrapped.
+const ADS_ID = '';                                    // 'AW-123456789'
+const ADS_LABELS = { form: '', booking: '', phone: '' };
+const trackLead = (kind, params) => {
+  try {
+    if (typeof gtag !== 'function') return;
+    gtag('event', { form: 'estimate_form_sent', booking: 'online_booking', phone: 'phone_tap', square: 'square_link_click' }[kind],
+      Object.assign({ send_to: 'G-927PVGSFBV', transport_type: 'beacon' }, params));
+    if (ADS_ID && ADS_LABELS[kind]) gtag('event', 'conversion', { send_to: ADS_ID + '/' + ADS_LABELS[kind], transport_type: 'beacon' });
+  } catch (e) {}
+};
+try { if (ADS_ID && typeof gtag === 'function') gtag('config', ADS_ID); } catch (e) {}
+// Job Status is for people whose car is already with us, so calls from there aren't new leads.
+if (!/\/track\//.test(location.pathname)) document.addEventListener('click', ev => {
+  const a = ev.target.closest && ev.target.closest('a[href]'); if (!a) return;
+  if (/^tel:/.test(a.href)) trackLead('phone', { page_path: location.pathname });
+  else if (/^https:\/\/(book\.squareup\.com|mainlineautoworks\.square\.site)/.test(a.href)) trackLead('square', { page_path: location.pathname });
+}, true);
+
 // Mobile menu
 const toggle = document.querySelector('.menu-toggle');
 const mobileNav = document.getElementById('mobile-nav');
@@ -1233,6 +1255,7 @@ const yearEl = document.getElementById('year'); if (yearEl) yearEl.textContent =
         });
         const out = await res.json();
         if (!out.ok) throw new Error(out.error || 'failed');
+        if (!form.querySelector('[name=website]').value) trackLead('form', { form_name: form.dataset.form });
         const first = (fields.find(f => f[0] === 'First name') || [, ''])[1];
         form.classList.add('is-sent');
         form.innerHTML = '<div class="if-done"><span class="if-done-mark" aria-hidden="true">✓</span><h3>Thanks' + (first ? ', ' + first.replace(/[<>&"]/g, '') : '') +
@@ -1404,6 +1427,7 @@ const yearEl = document.getElementById('year'); if (yearEl) yearEl.textContent =
         key: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()) }, c)) });
       const j = await res.json();
       if (!j.ok) throw Object.assign(new Error(j.error || 'failed'), { code: j.error });
+      trackLead('booking', { service: c.pkgName });
       const d = new Date(j.start || pick);
       bk.querySelector('.bk-panel').hidden = true;
       done.hidden = false;
