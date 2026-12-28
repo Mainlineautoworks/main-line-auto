@@ -1400,6 +1400,9 @@ const yearEl = document.getElementById('year'); if (yearEl) yearEl.textContent =
     e.preventDefault(); r.checked = true; load();
     document.getElementById('book').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
+  // ad links can name the package (?pkg=tint-front2), so it's already picked when the page opens
+  const adPkg = MODE === 'tint' && Array.from(document.querySelectorAll('input[name="tk-pkg"]')).find(r => r.value === new URLSearchParams(location.search).get('pkg'));
+  if (adPkg) adPkg.checked = true;
   load();
 
   // contact form
