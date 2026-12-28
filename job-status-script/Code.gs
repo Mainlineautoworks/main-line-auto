@@ -31,6 +31,7 @@ const JOBS = 'Jobs';
 const UPDATES = 'Updates';
 const SITE = 'https://mainlineautoworks.com/track/';
 const SHOP = 'Main Line Auto Works';
+const HEARD = 'How did you hear about us?';               // estimate form question, and its column in Requests
 const INBOX = 'info@mainlineautoworks.com';           // where website estimate forms are sent
 const REQUESTS = 'Requests';
 const UPLOADS = 'Website form photos';                 // Google Drive folder for uploaded photos
@@ -540,7 +541,15 @@ function doPost(e) {
       sh.getRange(1, 1, 1, 9).setValues([['Received', 'Form', 'Name', 'Phone', 'Email', 'Vehicle', 'Details', 'Photos', 'Status']]).setFontWeight('bold');
       sh.setFrozenRows(1);
     }
-    sh.appendRow([new Date(), formName, name, phone, email, vehicle, details, links.join('\n'), 'New']);
+    const row = [new Date(), formName, name, phone, email, vehicle,
+      details.split('\n').filter(l => l.indexOf(HEARD + ': ') !== 0).join('\n'), links.join('\n'), 'New'];
+    // "How did you hear about us?" gets its own column, added after the last one the first time it's needed
+    const width = Math.max(sh.getLastColumn(), row.length);
+    let col = sh.getRange(1, 1, 1, width).getValues()[0].indexOf(HEARD) + 1;
+    if (!col) { col = width + 1; sh.getRange(1, col).setValue(HEARD).setFontWeight('bold'); }
+    while (row.length < col) row.push('');
+    row[col - 1] = get(HEARD);
+    sh.appendRow(row);
     return out({ ok: true });
   } catch (err) {
     return out({ ok: false, error: String(err && err.message || err) });
